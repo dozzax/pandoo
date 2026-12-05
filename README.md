@@ -19,6 +19,8 @@ Your friendly, local-first todo list. Fast. Minimal. Private. No clouds, no acco
 
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
+> **v3.0 is in development on `main`.** New work and fixes target `main`; the next release is 3.0.0.
+
 ---
 
 ## What it does
