@@ -16,45 +16,47 @@ pandoo/
 │   │   ├── clean_dialog.dart        # "Clean completed items" confirmation
 │   │   ├── delete_list_dialog.dart  # "Delete list" confirmation
 │   │   ├── list_name_dialog.dart    # New list / rename list with validation
-│   │   └── settings.dart            # Settings bottom sheet (theme, language, FAB anim)
-│   ├── l10n/               # Localization (75 ARB files, generated code)
+│   │   └── settings.dart            # Settings AlertDialog (theme, language, FAB anim)
+│   ├── l10n/               # Localization (75 ARB files, generated AppLocalizations)
 │   ├── models/             # Data models
 │   │   ├── list_model.dart           # ListModel + TodoItem Hive objects
+│   │   ├── list_model.g.dart         # Committed Hive TypeAdapters for ListModel/TodoItem
 │   │   ├── settings_model.dart       # Settings Hive object
+│   │   ├── settings_model.g.dart     # Committed Hive TypeAdapter for Settings
 │   │   ├── locale_adapter.dart       # Hive TypeAdapter<Locale>
 │   │   └── theme_mode_adapter.dart   # Hive TypeAdapter<ThemeMode>
 │   ├── screens/            # Full-screen pages
-│   │   ├── home_screen.dart  # Main list view, settings, FAB animation
-│   │   └── detail.dart       # Todo item list, search, add item
+│   │   ├── home_screen.dart  # Main list view, settings trigger, FAB animation
+│   │   └── detail.dart       # Todo item list, search, AddInputBar
 │   ├── services/            # Singleton service layer
 │   │   ├── storage_service.dart   # CRUD for Hive lists box (async-locked mutations)
 │   │   └── settings_service.dart  # Settings box CRUD (queued mutations)
 │   └── widgets/             # Reusable UI components
-│       ├── detail/
-│       │   └── add_item.dart       # AddItem wrapper over AddInputBar
 │       ├── lists/
 │       │   ├── show_lists.dart     # ReorderableListView of ListCards
 │       │   └── list_card.dart      # Single list card with pin/delete/popup menu
 │       └── shared/
-│           └── add_input_bar.dart  # Generic text input + submit button row
-├── test/                   # Unit and widget tests (~21 test files)
+│           ├── add_input_bar.dart  # Generic text input + submit button row
+│           └── app_snackbar.dart   # Floating error snackbar helper
+├── test/                   # Unit, widget, and golden tests (17 *_test.dart files + 4 helpers)
 │   ├── helpers/
 │   │   ├── test_helpers.dart     # Hive init for testing
 │   │   └── widget_wrapper.dart   # MaterialApp wrapper for l10n in widget tests
-│   ├── dialog/             # Per-dialog tests
-│   ├── models/             # Model + adapter tests
-│   ├── screens/            # Screen-level widget tests
-│   ├── services/           # Service CRUD tests
-│   ├── widgets/            # Per-widget tests + mock Box
+│   ├── dialog/             # Per-dialog tests (cleanup, delete_list, new_list, settings)
+│   ├── models/             # Model + adapter tests (4 test files)
+│   ├── screens/            # Screen-level widget tests (detail_screen_test.dart)
+│   ├── services/           # Service CRUD tests (settings, storage)
+│   ├── widgets/            # Per-widget tests (4 test files) + helpers/mock_box.dart
+│   ├── golden/             # Store screenshot golden baselines (5 device folders)
+│   ├── main_test.dart      # Root app & startup tests
 │   ├── pandoo_golden_test.dart # Store screenshot goldens (5 devices x light/dark)
 │   └── store_frame.dart    # Store listing screenshot frame widget
 ├── assets/                 # Static assets
-│   ├── fonts/              # Inter font family (9 weights, bundled)
+│   ├── fonts/              # Inter font family (4 weights: Regular, Medium, SemiBold, Bold)
 │   └── images/             # Icons, launch screen branding, GitHub banner
 ├── android/                # Android platform files (AGP 8.11.1, Kotlin 2.2.20)
-├── ios/                    # iOS platform files (iOS 13.0+, Scene-based)
-├── web/                    # Web platform PWA artifacts
-├── pubspec.yaml            # Project manifest
+├── ios/                    # iOS platform files (iOS 13.0+)
+├── pubspec.yaml            # Project manifest (web/ is gitignored for local dev only)
 ├── analysis_options.yaml   # Linting rules (very_good_analysis)
 ├── l10n.yaml               # Localization config
 ├── README.md               # Project overview
@@ -80,11 +82,11 @@ Hive (key-value NoSQL) is the sole authoritative store. The app is fully offline
 
 **Name:** Pandoo
 
-**Description:** A local-first, offline todo list app. Features list management with pinning, reordering, search, dark mode, FAB animation, and 80+ languages. Minimal, fast, and privacy-respecting.
+**Description:** A local-first, offline todo list app. Features list management with pinning, reordering, search, dark mode, FAB animation, and 75 ARB locales (61 selectable languages in settings). Minimal, fast, and privacy-respecting.
 
-**Technologies:** Flutter, Dart 3.9+, Hive, Material 3, Google Fonts (Inter)
+**Technologies:** Flutter, Dart 3.9+, Hive, Material 3, Bundled Inter Font
 
-**Deployment:** Google Play, Apple App Store, Web (PWA)
+**Deployment:** Google Play, Apple App Store
 
 ### 3.2. Data Layer
 
@@ -109,17 +111,17 @@ Both services expose `ValueListenable`/`ValueNotifier` for reactive UI updates v
 
 **Name:** AppTheme
 
-**Description:** Material 3 theme system with bamboo-green primary color palette. Fully customized light and dark themes covering all Material components (AppBar, Card, FAB, InputDecoration, Checkbox, Switch, SnackBar, BottomSheet, DropdownMenu, Dialog, PopupMenu, Buttons, Tooltip, Divider). Uses bundled Inter font via Google Fonts package (`allowRuntimeFetching = false` in tests).
+**Description:** Material 3 theme system with bamboo-green primary color palette. Fully customized light and dark themes covering Material components (AppBar, Card, FAB, InputDecoration, Checkbox, Switch, SnackBar, BottomSheet, DropdownMenu, Dialog, PopupMenu, Buttons, Tooltip, Divider). Uses the bundled `Inter` font family (4 weights declared in `pubspec.yaml`) applied via `TextTheme().apply(fontFamily: 'Inter')` with zero network font fetching.
 
-**Technologies:** Material 3, `ThemeData`, `GoogleFonts.interTextTheme()`
+**Technologies:** Material 3, `ThemeData`, bundled `Inter` `TextTheme`
 
 ### 3.4. UI / Navigation
 
-**Name:** Navigator.push + Bottom Sheets
+**Name:** Navigator.push + Modal Dialogs
 
-**Description:** No named routing library. Navigation via `Navigator.push` with `MaterialPageRoute` for detail screen. Settings opened as a bottom sheet. Simple and sufficient for the app's two-screen structure.
+**Description:** No named routing library. Entry point [`lib/main.dart`](lib/main.dart) boots into [`HomeScreen`](lib/screens/home_screen.dart), which navigates via `Navigator.push` (`MaterialPageRoute`) to [`DetailScreen`](lib/screens/detail.dart). Settings ([`SettingsDialog`](lib/dialog/settings.dart)) and confirmations open as `AlertDialog` modals via `showDialog`. Simple and sufficient for the app's two-screen structure.
 
-**Technologies:** Flutter Navigator, `showModalBottomSheet`
+**Technologies:** Flutter Navigator, `showDialog` (`AlertDialog`)
 
 ### 3.5. State Management
 
@@ -131,9 +133,9 @@ Both services expose `ValueListenable`/`ValueNotifier` for reactive UI updates v
 
 ## 4. Module Boundary Convention
 
-- **`screens/`** — Full-screen pages composing widgets and managing screen-level state. May access services directly.
-- **`widgets/`** — Reusable UI components organized by context (`detail/`, `lists/`, `shared/`). No direct service access — receive data via constructor parameters.
-- **`dialog/`** — Modal dialogs and bottom sheets. May access services for settings reads/writes.
+- **`screens/`** — Full-screen pages ([`home_screen.dart`](lib/screens/home_screen.dart), [`detail.dart`](lib/screens/detail.dart)) composing widgets and managing screen-level state. May access services directly.
+- **`widgets/`** — Reusable UI components organized by context (`lists/`, `shared/`). No direct service access — receive data via constructor parameters.
+- **`dialog/`** — Modal `AlertDialog` widgets (`clean_dialog.dart`, `delete_list_dialog.dart`, `list_name_dialog.dart`, [`settings.dart`](lib/dialog/settings.dart)). May access services for settings reads/writes.
 - **`services/`** — Singleton service layer encapsulating Hive operations. Expose `ValueListenable` for reactive UI.
 - **`models/`** — Pure data models with Hive annotations and custom TypeAdapters.
 - **`core/`** — Cross-cutting infrastructure (theme, spacing tokens).
@@ -160,9 +162,9 @@ None. This is a fully offline, local-first application with no network dependenc
 
 ## 7. Deployment & Infrastructure
 
-- **CI/CD:** GitHub Actions (`ci.yml`) — analyze, format check, gen-l10n, test with coverage
-- **Platforms:** Android, iOS, Web
-- **Code Generation:** Hive `.g.dart` adapters are committed in the repository
+- **CI/CD:** GitHub Actions (`ci.yml`) — gen-l10n, format check, analyze, test with coverage
+- **Platforms:** Android, iOS (`web/` is gitignored for local dev only)
+- **Code Generation:** Hive `.g.dart` adapters (`list_model.g.dart`, `settings_model.g.dart`) are committed in the repository (no `build_runner` dependency); localization files are generated via `flutter gen-l10n`
 - **Distribution:** Google Play, Apple App Store
 - **Dependabot:** Weekly pub and GitHub Actions updates
 
@@ -174,9 +176,9 @@ None. This is a fully offline, local-first application with no network dependenc
 
 ## 9. Development & Testing
 
-- **Testing:** `flutter_test` for unit and widget tests (~21 test files). Golden screenshot tests across 5 device configurations for store listings.
+- **Testing:** `flutter_test` for unit and widget tests (17 `*_test.dart` files + 4 test helpers/frames). Golden screenshot tests across 5 device configurations for store listings.
 - **Linting:** `very_good_analysis`
-- **Localization:** ARB-based (`l10n.yaml`, 75 ARB files)
+- **Localization:** ARB-based (`l10n.yaml`, 75 ARB files, 61 selectable languages in settings)
 - **Test injection:** `StorageService.setTestInstance()` and `SettingsService.setTestInstance()` for swapping Hive boxes during tests
 - **Mock box:** `test/widgets/helpers/mock_box.dart` — Full `Box<ListModel>` mock supporting error injection
 
@@ -196,7 +198,7 @@ None. This is a fully offline, local-first application with no network dependenc
 
 **License:** PolyForm Noncommercial 1.0.0
 
-**Date of Last Update:** 2026-07-24
+**Date of Last Update:** 2026-12-05
 
 ## 12. Glossary
 
