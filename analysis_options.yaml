@@ -3,6 +3,10 @@ include: package:very_good_analysis/analysis_options.yaml
 analyzer:
   errors:
     close_sinks: warning
+    # Flutter 3.47 deprecates package:flutter/material.dart in favor of
+    # package:material_ui. Silence the library-level deprecation until the
+    # material_ui migration is planned.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
