@@ -7,9 +7,9 @@ Contributions are welcome! Please follow these guidelines.
 1. Fork the repository
 2. Clone your fork: `git clone https://github.com/teamsuperpanda/pandoo.git`
 3. Install dependencies: `flutter pub get`
-4. Run code generation: `dart run build_runner build --delete-conflicting-outputs`
-   > `*.g.dart` files are gitignored — you must run this step before building.
-5. Verify setup: `flutter analyze && flutter test`
+4. Generate localization files (also runs automatically during `flutter pub get` / `flutter run`): `flutter gen-l10n`
+   > Hive adapter files (`lib/models/*.g.dart`) are committed directly in the repository; `build_runner` is not used.
+5. Verify setup: `dart format --set-exit-if-changed lib/ test/ && flutter analyze && flutter test`
 
 ## Code Quality
 
